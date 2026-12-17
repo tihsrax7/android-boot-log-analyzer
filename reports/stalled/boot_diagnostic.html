@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BootLens · Android Boot Diagnostic Report</title><style>
+:root{color-scheme:dark;--bg:#0c1017;--card:#141c28;--line:#2c394c;--text:#ecf3fb;--muted:#aebdd0;--mint:#85ebce}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px/1.55 system-ui,sans-serif;color:var(--text)}
+main{max-width:1120px;margin:auto;padding:42px 24px 56px}header{border-bottom:1px solid var(--line);padding-bottom:28px}
+.brand,.severity{font:700 .8rem ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mint)}
+h1{font-size:clamp(2rem,6vw,3.8rem);letter-spacing:-.055em;line-height:1.06;margin:12px 0}h2{margin:32px 0 14px}h3{margin:.25rem 0}
+p{margin:.45rem 0;color:var(--muted)}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:24px 0}
+.metric,article,.source{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px;margin-bottom:10px;min-width:0;overflow-wrap:anywhere}
+.metric strong{display:block;font-size:1.8rem}.metric span,small{color:var(--muted)}.critical{color:#ff9b9a}.error{color:#ffbe9a}.warning{color:#ffdc85}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}select,input{padding:8px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:7px;font:inherit}
+summary{cursor:pointer;color:var(--mint);margin-top:9px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10px;border-radius:8px}
+.track{height:8px;background:var(--line);border-radius:9px;margin:5px 0 12px}.track span{display:block;height:100%;background:var(--mint);border-radius:9px}.track .slow{background:#ffcf79}
+footer{margin-top:28px;color:var(--muted)}code{overflow-wrap:anywhere}
+</style>
+<main><header><div class="brand">BootLens</div><h1>Android Boot Diagnostic Report</h1>
+<p>Boot timing, log evidence and recommended checks.</p></header>
+<div class="metrics"><div class="metric"><strong>2</strong><span>Distinct findings</span></div><div class="metric"><strong>3</strong><span>Log occurrences</span></div><div class="metric"><strong>1</strong><span>Critical</span></div><div class="metric"><strong>1</strong><span>Error</span></div><div class="metric"><strong>0</strong><span>Warning</span></div></div><ul><li>Firmware · 1</li><li>Kernel · 1</li></ul>
+<h2>Boot timeline</h2><p>Slow thresholds · Stage ≥ 8 s · Operation ≥ 1 s</p><section class="source"><h3>stalled-dmesg.log</h3><p>Boot completion marker unavailable in this capture.</p><small>5 of 5 nonblank lines matched a supported layout</small><details><summary>Kernel → Init · 2.95 s</summary><pre>Line 1 · [    0.000000] Linux version 6.1.0-android-demo</pre><pre>Line 4 · [    2.950000] init: init first stage started!</pre></details><div class="track" aria-hidden="true"><span class="" style="width:100.000%"></span></div></section>
+<h2>Findings</h2><div class="controls" hidden style="display:none">
+<label for="severity">Severity</label><select id="severity"><option value="all">All</option>
+<option value="critical">Critical</option><option value="error">Error</option><option value="warning">Warning</option></select>
+<label for="query">Search</label><input id="query" type="search" placeholder="Component or log text">
+<small id="match-count" aria-live="polite"></small></div><article class="finding" data-severity="critical"><div class="severity critical">critical</div><h3>Kernel · Kernel panic</h3><small>stalled-dmesg.log · 1 occurrence(s)</small><p>The kernel reported a fatal boot condition.</p><p><strong>Next check</strong> Inspect the preceding kernel messages for the subsystem that triggered the panic.</p><details><summary>Log evidence (1 shown)</summary><pre>Line 5 · [    8.000000] Kernel panic - not syncing: VFS: Unable to mount root fs</pre></details></article><article class="finding" data-severity="error"><div class="severity error">error</div><h3>Firmware · Firmware load</h3><small>stalled-dmesg.log · 2 occurrence(s)</small><p>A firmware request appears to have failed. A later fallback may recover.</p><p><strong>Next check</strong> Check the requested firmware filename and whether the image contains the expected firmware.</p><details><summary>Log evidence (2 shown)</summary><pre>Line 2 · [    1.230000] demo-wifi: Direct firmware load for demo/wifi.bin failed with error -2</pre><pre>Line 3 · [    1.550000] demo-wifi: Direct firmware load for demo/wifi.bin failed with error -2</pre></details></article>
+<footer>Timing is evaluated per capture. Milestone intervals can include parallel work.
+Missing completion evidence can also result from incomplete log collection.</footer></main>
+<script>document.querySelector('.controls').style.removeProperty('display');
+const controls = document.querySelector('.controls');
+controls.hidden = false;
+const severity = document.querySelector('#severity');
+const query = document.querySelector('#query');
+const cards = Array.from(document.querySelectorAll('.finding'));
+function filter() {
+  let shown = 0;
+  for (const card of cards) {
+    card.hidden = (severity.value !== 'all' && severity.value !== card.dataset.severity)
+      || !card.textContent.toLowerCase().includes(query.value.trim().toLowerCase());
+    if (!card.hidden) shown++;
+  }
+  document.querySelector('#match-count').textContent = shown + ' of ' + cards.length + ' findings';
+}
+controls.addEventListener('input', filter);
+filter();
+</script></html>
