@@ -1,0 +1,7 @@
+--------- beginning of system
+    3.200  100  100 I init: init first stage started!
+    7.000  100  100 I init: starting service 'zygote'...
+    9.100  100  100 I init: Command 'wait_for_coldboot_done' returned 0 took 1250ms
+   15.000  220  220 I SystemServer: Entered the Android system server
+   18.600  220  220 I auditd: avc: denied { read } for scontext=u:r:demo:s0 tcontext=u:object_r:demo_data:s0 permissive=0
+   42.000  100  100 I init: sys.boot_completed=1

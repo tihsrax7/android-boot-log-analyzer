@@ -1,0 +1,5 @@
+[    0.000000] Linux version 6.1.0-android-demo
+[    0.610000] printk: boot console enabled
+<3>[    1.112000] mmc0: I/O error while reading boot configuration
+<4>[    2.410000] demo-wifi: driver probe failed with error -110
+[    3.200000] init: init first stage started!
