@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "log-1",
+      "name": "demo-dmesg.log",
+      "lines": 5,
+      "recognized_lines": 5,
+      "boot_seconds": null,
+      "completion": null,
+      "stages": [
+        {
+          "from": "Kernel",
+          "to": "Init",
+          "seconds": 3.2,
+          "slow": false,
+          "start": {
+            "line": 1,
+            "text": "[    0.000000] Linux version 6.1.0-android-demo"
+          },
+          "end": {
+            "line": 5,
+            "text": "[    3.200000] init: init first stage started!"
+          }
+        }
+      ],
+      "slow_operations": [],
+      "clock_conflict_lines": []
+    },
+    {
+      "id": "log-2",
+      "name": "demo-logcat.log",
+      "lines": 7,
+      "recognized_lines": 6,
+      "boot_seconds": 42.0,
+      "completion": {
+        "kind": "sys.boot_completed",
+        "line": 7,
+        "text": "   42.000  100  100 I init: sys.boot_completed=1"
+      },
+      "stages": [
+        {
+          "from": "Init",
+          "to": "Zygote",
+          "seconds": 3.8,
+          "slow": false,
+          "start": {
+            "line": 2,
+            "text": "    3.200  100  100 I init: init first stage started!"
+          },
+          "end": {
+            "line": 3,
+            "text": "    7.000  100  100 I init: starting service 'zygote'..."
+          }
+        },
+        {
+          "from": "Zygote",
+          "to": "System server",
+          "seconds": 8.0,
+          "slow": true,
+          "start": {
+            "line": 3,
+            "text": "    7.000  100  100 I init: starting service 'zygote'..."
+          },
+          "end": {
+            "line": 5,
+            "text": "   15.000  220  220 I SystemServer: Entered the Android system server"
+          }
+        },
+        {
+          "from": "System server",
+          "to": "Boot complete",
+          "seconds": 27.0,
+          "slow": true,
+          "start": {
+            "line": 5,
+            "text": "   15.000  220  220 I SystemServer: Entered the Android system server"
+          },
+          "end": {
+            "line": 7,
+            "text": "   42.000  100  100 I init: sys.boot_completed=1"
+          }
+        }
+      ],
+      "slow_operations": [
+        {
+          "seconds": 1.25,
+          "line": 4,
+          "text": "    9.100  100  100 I init: Command 'wait_for_coldboot_done' returned 0 took 1250ms"
+        }
+      ],
+      "clock_conflict_lines": []
+    }
+  ],
+  "issues": [
+    {
+      "rule": "kernel-fault",
+      "category": "Kernel",
+      "severity": "error",
+      "interpretation": "A kernel fault or storage error may interrupt initialization.",
+      "recommendation": "Inspect the kernel trace and the affected device or filesystem.",
+      "source_id": "log-1",
+      "source": "demo-dmesg.log",
+      "occurrences": 1,
+      "evidence": [
+        {
+          "line": 3,
+          "text": "<3>[    1.112000] mmc0: I/O error while reading boot configuration"
+        }
+      ],
+      "id": "issue-1"
+    },
+    {
+      "rule": "driver-probe",
+      "category": "Driver",
+      "severity": "warning",
+      "interpretation": "A driver reported an initialization problem that may delay dependent services.",
+      "recommendation": "Check the device configuration and for a later successful probe or retry.",
+      "source_id": "log-1",
+      "source": "demo-dmesg.log",
+      "occurrences": 1,
+      "evidence": [
+        {
+          "line": 4,
+          "text": "<4>[    2.410000] demo-wifi: driver probe failed with error -110"
+        }
+      ],
+      "id": "issue-2"
+    },
+    {
+      "rule": "selinux-denial",
+      "category": "SELinux",
+      "severity": "warning",
+      "interpretation": "SELinux recorded a denied access. Its effect depends on enforcement and the operation involved.",
+      "recommendation": "Check the source domain, target label and permission against the intended access.",
+      "source_id": "log-2",
+      "source": "demo-logcat.log",
+      "occurrences": 1,
+      "evidence": [
+        {
+          "line": 6,
+          "text": "   18.600  220  220 I auditd: avc: denied { read } for scontext=u:r:demo:s0 tcontext=u:object_r:demo_data:s0 permissive=0"
+        }
+      ],
+      "id": "issue-3"
+    }
+  ],
+  "summary": {
+    "issue_count": 3,
+    "occurrences": 3,
+    "by_severity": {
+      "error": 1,
+      "warning": 2
+    },
+    "by_category": {
+      "Kernel": 1,
+      "Driver": 1,
+      "SELinux": 1
+    }
+  },
+  "thresholds": {
+    "stage_seconds": 8,
+    "operation_seconds": 1
+  },
+  "numeric_logcat_clock": "monotonic"
+}
